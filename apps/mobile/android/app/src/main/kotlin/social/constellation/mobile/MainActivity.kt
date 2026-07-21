@@ -1,4 +1,4 @@
-package social.agenticmatch.agentic_match_mobile
+package social.constellation.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

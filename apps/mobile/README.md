@@ -1,4 +1,4 @@
-# agentic_match_mobile
+# Constellation mobile
 
 A new Flutter project.
 

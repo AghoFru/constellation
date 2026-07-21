@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-void main() => runApp(const AgenticMatchApp());
+void main() => runApp(const ConstellationApp());
 
-class AgenticMatchApp extends StatelessWidget {
-  const AgenticMatchApp({super.key});
+class ConstellationApp extends StatelessWidget {
+  const ConstellationApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     const ink = Color(0xFF2A2925);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'AgenticMatch',
+      title: 'Constellation',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFFE96F51),
@@ -55,7 +55,7 @@ class _CompanionHomeState extends State<CompanionHome> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: const Text(
-          'AGENTICMATCH',
+          'CONSTELLATION',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: [
@@ -71,7 +71,7 @@ class _CompanionHomeState extends State<CompanionHome> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 48),
           children: [
             const Text(
-              'YOUR LITTLE MATCHMAKER',
+              'YOUR LITTLE SOCIAL SCOUT',
               style: TextStyle(
                 color: Color(0xFF58705A),
                 fontSize: 11,
@@ -81,7 +81,7 @@ class _CompanionHomeState extends State<CompanionHome> {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Someone small is looking out for you.',
+              'Let your agent go first.',
               style: TextStyle(
                 fontSize: 42,
                 fontWeight: FontWeight.w700,
@@ -112,7 +112,7 @@ class _CompanionHomeState extends State<CompanionHome> {
             const PrivacyNote(),
             if (companionState == CompanionState.returned) ...[
               const SizedBox(height: 32),
-              MatchCard(
+              IntroductionCard(
                 isInterested: isInterested,
                 onInterested: () => setState(() => isInterested = true),
               ),
@@ -319,8 +319,8 @@ class PrivacyNote extends StatelessWidget {
   }
 }
 
-class MatchCard extends StatelessWidget {
-  const MatchCard({
+class IntroductionCard extends StatelessWidget {
+  const IntroductionCard({
     required this.isInterested,
     required this.onInterested,
     super.key,
@@ -346,7 +346,7 @@ class MatchCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           const Text(
-            'There may be something here with Rowan.',
+            'Rowan may belong in your constellation.',
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w700,
@@ -356,14 +356,16 @@ class MatchCard extends StatelessWidget {
           const SizedBox(height: 16),
           const Text(
             'Both agents confirmed your major boundaries. You share curiosity, kindness, '
-            'small concerts, and unhurried weekends.',
+            'small concerts, and unhurried local adventures.',
             style: TextStyle(height: 1.55),
           ),
           const SizedBox(height: 18),
           FilledButton(
             onPressed: isInterested ? null : onInterested,
             child: Text(
-              isInterested ? 'Interest saved privately' : 'I am interested',
+              isInterested
+                  ? 'Interest saved privately'
+                  : 'Open to an introduction',
             ),
           ),
           if (isInterested) ...[
@@ -404,7 +406,7 @@ class UnderstandingCard extends StatelessWidget {
           SizedBox(height: 18),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text('You want something lasting'),
+            title: Text('You want a few deeper connections'),
             subtitle: Text('Certain, you told me'),
             trailing: Icon(Icons.edit_outlined),
           ),

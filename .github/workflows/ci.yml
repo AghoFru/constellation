@@ -28,8 +28,8 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @agentic-match/web build
-      - run: pnpm --filter @agentic-match/web lint
+      - run: pnpm --filter @constellation-social/web build
+      - run: pnpm --filter @constellation-social/web lint
 
   mobile:
     runs-on: ubuntu-latest

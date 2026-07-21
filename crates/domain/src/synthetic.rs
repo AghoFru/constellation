@@ -2,40 +2,40 @@ use chrono::{Duration, Utc};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    AgeRange, DateProposal, Gender, MatchProposal, PrivateProfile, PublicProfile, RelationshipGoal,
-    UserId,
+    ConnectionGoal, IntroductionProposal, MeetupProposal, PrivateSocialProfile,
+    PublicSocialProfile, UserId,
 };
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct DemoWorld {
-    pub alice_private: PrivateProfile,
-    pub bob_private: PrivateProfile,
-    pub alice_public: PublicProfile,
-    pub bob_public: PublicProfile,
-    pub match_proposal: MatchProposal,
-    pub date_proposal: DateProposal,
+    pub aster_private: PrivateSocialProfile,
+    pub rowan_private: PrivateSocialProfile,
+    pub aster_public: PublicSocialProfile,
+    pub rowan_public: PublicSocialProfile,
+    pub introduction_proposal: IntroductionProposal,
+    pub meetup_proposal: MeetupProposal,
 }
 
 #[must_use]
 pub fn demo_world() -> DemoWorld {
-    let alice_id = UserId::new();
-    let bob_id = UserId::new();
+    let aster_id = UserId::new();
+    let rowan_id = UserId::new();
     let now = Utc::now();
-    let alice_private = private_profile(alice_id, 31, Gender::Woman, Gender::Man);
-    let mut bob_private = private_profile(bob_id, 33, Gender::Man, Gender::Woman);
-    bob_private.communication_style = "thoughtful and independent".to_owned();
+    let aster_private = private_profile(aster_id);
+    let mut rowan_private = private_profile(rowan_id);
+    rowan_private.communication_style = "thoughtful and independent".to_owned();
 
     DemoWorld {
-        alice_public: public_profile(alice_id, "Aster", "30-34"),
-        bob_public: public_profile(bob_id, "Rowan", "30-34"),
-        alice_private,
-        bob_private,
-        match_proposal: MatchProposal::awaiting_interest(
-            [alice_id, bob_id],
+        aster_public: public_profile(aster_id, "Aster"),
+        rowan_public: public_profile(rowan_id, "Rowan"),
+        aster_private,
+        rowan_private,
+        introduction_proposal: IntroductionProposal::awaiting_interest(
+            [aster_id, rowan_id],
             now + Duration::days(2),
         ),
-        date_proposal: DateProposal::new(
-            [alice_id, bob_id],
+        meetup_proposal: MeetupProposal::new(
+            [aster_id, rowan_id],
             "Lantern Garden Cafe".to_owned(),
             now + Duration::days(3),
             now + Duration::days(2),
@@ -43,27 +43,13 @@ pub fn demo_world() -> DemoWorld {
     }
 }
 
-fn private_profile(
-    user_id: UserId,
-    age: u8,
-    gender: Gender,
-    interested_gender: Gender,
-) -> PrivateProfile {
-    PrivateProfile {
+fn private_profile(user_id: UserId) -> PrivateSocialProfile {
+    PrivateSocialProfile {
         user_id,
-        age,
-        accepted_ages: AgeRange {
-            minimum: 28,
-            maximum: 38,
-        },
-        gender,
-        interested_genders: vec![interested_gender],
-        relationship_goal: RelationshipGoal::LongTerm,
+        connection_goal: ConnectionGoal::Friendship,
         region: "North Harbor".to_owned(),
         maximum_distance_km: 24,
         distance_to_candidate_km: 8,
-        smokes: false,
-        accepts_smoking: false,
         values: vec![
             "curiosity".to_owned(),
             "kindness".to_owned(),
@@ -75,19 +61,17 @@ fn private_profile(
             "cooking".to_owned(),
         ],
         communication_style: "warm and frequent".to_owned(),
-        preferred_date_types: vec!["quiet cafe".to_owned(), "garden walk".to_owned()],
+        preferred_meetup_types: vec!["quiet cafe".to_owned(), "garden walk".to_owned()],
     }
 }
 
-fn public_profile(user_id: UserId, alias: &str, age_band: &str) -> PublicProfile {
-    PublicProfile {
+fn public_profile(user_id: UserId, alias: &str) -> PublicSocialProfile {
+    PublicSocialProfile {
         user_id,
         alias: alias.to_owned(),
-        age_band: age_band.to_owned(),
         approximate_region: "North Harbor".to_owned(),
-        biography: "Curious, grounded, and happiest around good food and gentle adventures."
-            .to_owned(),
+        biography: "Curious, grounded, and happiest around food and gentle adventures.".to_owned(),
         selected_interests: vec!["Cooking".to_owned(), "Live music".to_owned()],
-        relationship_intention: RelationshipGoal::LongTerm,
+        connection_intention: ConnectionGoal::Friendship,
     }
 }

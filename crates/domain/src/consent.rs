@@ -8,7 +8,7 @@ use crate::UserId;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum MatchStatus {
+pub enum IntroductionStatus {
     Discovered,
     AgentCompatible,
     AwaitingHumanInterest,
@@ -18,19 +18,19 @@ pub enum MatchStatus {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct MatchProposal {
+pub struct IntroductionProposal {
     pub participants: [UserId; 2],
-    pub status: MatchStatus,
+    pub status: IntroductionStatus,
     pub expires_at: DateTime<Utc>,
     interested_users: HashSet<UserId>,
 }
 
-impl MatchProposal {
+impl IntroductionProposal {
     #[must_use]
     pub fn awaiting_interest(participants: [UserId; 2], expires_at: DateTime<Utc>) -> Self {
         Self {
             participants,
-            status: MatchStatus::AwaitingHumanInterest,
+            status: IntroductionStatus::AwaitingHumanInterest,
             expires_at,
             interested_users: HashSet::with_capacity(2),
         }
@@ -40,18 +40,18 @@ impl MatchProposal {
         &mut self,
         user_id: UserId,
         now: DateTime<Utc>,
-    ) -> Result<MatchStatus, ConsentError> {
+    ) -> Result<IntroductionStatus, ConsentError> {
         self.ensure_active(user_id, now)?;
         self.interested_users.insert(user_id);
         if self.interested_users.len() == self.participants.len() {
-            self.status = MatchStatus::MutuallyInterested;
+            self.status = IntroductionStatus::MutuallyInterested;
         }
         Ok(self.status)
     }
 
     #[must_use]
     pub fn may_reveal_identity(&self, now: DateTime<Utc>) -> bool {
-        self.status == MatchStatus::MutuallyInterested && now < self.expires_at
+        self.status == IntroductionStatus::MutuallyInterested && now < self.expires_at
     }
 
     fn ensure_active(&mut self, user_id: UserId, now: DateTime<Utc>) -> Result<(), ConsentError> {
@@ -59,11 +59,11 @@ impl MatchProposal {
             return Err(ConsentError::NotParticipant);
         }
         if now >= self.expires_at {
-            self.status = MatchStatus::Expired;
+            self.status = IntroductionStatus::Expired;
             return Err(ConsentError::Expired);
         }
-        if self.status != MatchStatus::AwaitingHumanInterest {
-            return Err(ConsentError::InvalidMatchState(self.status));
+        if self.status != IntroductionStatus::AwaitingHumanInterest {
+            return Err(ConsentError::InvalidIntroductionState(self.status));
         }
         Ok(())
     }
@@ -71,7 +71,7 @@ impl MatchProposal {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum DateStatus {
+pub enum MeetupStatus {
     AwaitingBothUsers,
     AcceptedByOne,
     Confirmed,
@@ -81,16 +81,16 @@ pub enum DateStatus {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct DateProposal {
+pub struct MeetupProposal {
     pub participants: [UserId; 2],
     pub venue_name: String,
     pub starts_at: DateTime<Utc>,
     pub expires_at: DateTime<Utc>,
-    pub status: DateStatus,
+    pub status: MeetupStatus,
     accepted_users: HashSet<UserId>,
 }
 
-impl DateProposal {
+impl MeetupProposal {
     #[must_use]
     pub fn new(
         participants: [UserId; 2],
@@ -103,7 +103,7 @@ impl DateProposal {
             venue_name,
             starts_at,
             expires_at,
-            status: DateStatus::AwaitingBothUsers,
+            status: MeetupStatus::AwaitingBothUsers,
             accepted_users: HashSet::with_capacity(2),
         }
     }
@@ -112,22 +112,25 @@ impl DateProposal {
         &mut self,
         user_id: UserId,
         now: DateTime<Utc>,
-    ) -> Result<DateStatus, ConsentError> {
+    ) -> Result<MeetupStatus, ConsentError> {
         if !self.participants.contains(&user_id) {
             return Err(ConsentError::NotParticipant);
         }
         if now >= self.expires_at {
-            self.status = DateStatus::Expired;
+            self.status = MeetupStatus::Expired;
             return Err(ConsentError::Expired);
         }
-        if matches!(self.status, DateStatus::Confirmed | DateStatus::Declined) {
-            return Err(ConsentError::InvalidDateState(self.status));
+        if matches!(
+            self.status,
+            MeetupStatus::Confirmed | MeetupStatus::Declined
+        ) {
+            return Err(ConsentError::InvalidMeetupState(self.status));
         }
         self.accepted_users.insert(user_id);
         self.status = if self.accepted_users.len() == self.participants.len() {
-            DateStatus::Confirmed
+            MeetupStatus::Confirmed
         } else {
-            DateStatus::AcceptedByOne
+            MeetupStatus::AcceptedByOne
         };
         Ok(self.status)
     }
@@ -139,10 +142,10 @@ pub enum ConsentError {
     Expired,
     #[error("the user is not a participant")]
     NotParticipant,
-    #[error("the match is in invalid state {0:?}")]
-    InvalidMatchState(MatchStatus),
-    #[error("the date is in invalid state {0:?}")]
-    InvalidDateState(DateStatus),
+    #[error("the introduction is in invalid state {0:?}")]
+    InvalidIntroductionState(IntroductionStatus),
+    #[error("the meetup is in invalid state {0:?}")]
+    InvalidMeetupState(MeetupStatus),
 }
 
 #[cfg(test)]
@@ -155,40 +158,43 @@ mod tests {
     fn identity_requires_two_independent_interests() {
         let users = [UserId::new(), UserId::new()];
         let now = Utc::now();
-        let mut proposal = MatchProposal::awaiting_interest(users, now + Duration::hours(2));
+        let mut proposal = IntroductionProposal::awaiting_interest(users, now + Duration::hours(2));
 
         assert_eq!(
             proposal.express_interest(users[0], now),
-            Ok(MatchStatus::AwaitingHumanInterest)
+            Ok(IntroductionStatus::AwaitingHumanInterest)
         );
         assert!(!proposal.may_reveal_identity(now));
         assert_eq!(
             proposal.express_interest(users[1], now),
-            Ok(MatchStatus::MutuallyInterested)
+            Ok(IntroductionStatus::MutuallyInterested)
         );
         assert!(proposal.may_reveal_identity(now));
     }
 
     #[test]
-    fn date_requires_two_acceptances() {
+    fn meetup_requires_two_acceptances() {
         let users = [UserId::new(), UserId::new()];
         let now = Utc::now();
-        let mut date = DateProposal::new(
+        let mut meetup = MeetupProposal::new(
             users,
             "Lantern Cafe".to_owned(),
             now + Duration::days(2),
             now + Duration::hours(12),
         );
 
-        assert_eq!(date.accept(users[0], now), Ok(DateStatus::AcceptedByOne));
-        assert_eq!(date.accept(users[1], now), Ok(DateStatus::Confirmed));
+        assert_eq!(
+            meetup.accept(users[0], now),
+            Ok(MeetupStatus::AcceptedByOne)
+        );
+        assert_eq!(meetup.accept(users[1], now), Ok(MeetupStatus::Confirmed));
     }
 
     #[test]
     fn expired_interest_never_reveals_identity() {
         let users = [UserId::new(), UserId::new()];
         let now = Utc::now();
-        let mut proposal = MatchProposal::awaiting_interest(users, now);
+        let mut proposal = IntroductionProposal::awaiting_interest(users, now);
 
         assert_eq!(
             proposal.express_interest(users[0], now),

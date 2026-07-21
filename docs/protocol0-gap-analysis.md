@@ -14,18 +14,18 @@ Verified against the public Protocol0 A2A documentation on 2026-07-21.
 
 ## Application-owned semantics
 
-- Reciprocal dating eligibility.
+- Reciprocal social eligibility and connection intent.
 - Selective derived-claim disclosure.
 - Consent receipts, expiry, and revocation.
 - Conditional human interest.
 - Identity-reveal authorization.
-- Date negotiation and double human confirmation.
+- Meetup negotiation and double human confirmation.
 - Private feedback and outcome evaluation.
 
 ## Unverified or absent
 
-Public documentation does not currently establish dating-specific message schemas, selective
-attribute disclosure, consent propagation, or date state machines. Linked SDK, matching, and
+Public documentation does not currently establish social-introduction message schemas, selective
+attribute disclosure, consent propagation, or meetup state machines. Linked SDK, matching, and
 security documentation returned HTTP 404 during review. These capabilities must not be attributed
 to Protocol0 until primary documentation or a working SDK verifies them.
 

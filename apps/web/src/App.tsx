@@ -3,41 +3,41 @@ import { For, Show, createSignal } from "solid-js";
 type AgentMode = "resting" | "exploring" | "returned";
 
 const beliefs = [
-  { label: "You want something lasting", source: "You told me", confidence: "certain" },
+  { label: "You want a few deeper connections", source: "You told me", confidence: "certain" },
   { label: "Quiet adventures energize you", source: "Sunday reflection", confidence: "likely" },
   { label: "Warm, frequent check-ins matter", source: "Tradeoff choices", confidence: "likely" },
 ];
 
 export function App() {
   const [mode, setMode] = createSignal<AgentMode>("resting");
-  const [showMatch, setShowMatch] = createSignal(false);
+  const [showIntroduction, setShowIntroduction] = createSignal(false);
   const [interested, setInterested] = createSignal(false);
 
   function explore() {
     setMode("exploring");
     window.setTimeout(() => {
       setMode("returned");
-      setShowMatch(true);
+      setShowIntroduction(true);
     }, 900);
   }
 
   return (
     <main>
       <nav class="nav shell">
-        <a class="brand" href="#home" aria-label="AgenticMatch home">
-          <span class="brand-mark">AM</span>
-          AgenticMatch
+        <a class="brand" href="#home" aria-label="Constellation home">
+          <span class="brand-mark">CO</span>
+          Constellation
         </a>
         <a class="activity-link" href="#understanding">What Pip knows</a>
       </nav>
 
       <section id="home" class="hero shell">
         <div class="intro">
-          <p class="eyebrow">YOUR LITTLE MATCHMAKER</p>
-          <h1>Someone small is looking out for you.</h1>
+          <p class="eyebrow">YOUR LITTLE SOCIAL SCOUT</p>
+          <h1>Let your agent go first.</h1>
           <p class="lede">
-            Teach Pip who you are. Pip quietly meets other user-owned agents and only comes
-            home when there is something worth talking about.
+            Teach Pip what kind of people and plans belong in your life. Pip quietly meets
+            other user-owned agents, then comes home with introductions worth your attention.
           </p>
           <div class="promise">
             <span class="lock">●</span>
@@ -67,7 +67,7 @@ export function App() {
         </div>
       </section>
 
-      <Show when={showMatch()}>
+      <Show when={showIntroduction()}>
         <section class="match shell" aria-live="polite">
           <div class="match-scene">
             <div class="mini-pal warm">P</div>
@@ -76,10 +76,10 @@ export function App() {
           </div>
           <div class="match-copy">
             <p class="eyebrow">PIP BROUGHT SOMETHING HOME</p>
-            <h2>There may be something here with Rowan.</h2>
+            <h2>Rowan may belong in your constellation.</h2>
             <p>
               Both agents confirmed your major boundaries. You share curiosity, kindness,
-              small concerts, and an appetite for unhurried weekends.
+              small concerts, and an appetite for unhurried local adventures.
             </p>
             <div class="tension">
               <strong>Worth talking about</strong>
@@ -87,7 +87,7 @@ export function App() {
             </div>
             <div class="actions">
               <button class="primary" onClick={() => setInterested(true)}>
-                {interested() ? "Interest saved privately" : "I am interested"}
+                {interested() ? "Interest saved privately" : "Open to an introduction"}
               </button>
               <button class="secondary">Ask Pip why</button>
             </div>
@@ -119,8 +119,8 @@ export function App() {
       </section>
 
       <footer class="shell">
-        <p>Built for human relationships, not infinite engagement.</p>
-        <a href="https://github.com/AghoFru/agentic-match">Source</a>
+        <p>Built for a more intentional social internet, not infinite engagement.</p>
+        <a href="https://github.com/AghoFru/constellation">Source</a>
       </footer>
     </main>
   );

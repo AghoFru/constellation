@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{PrivateProfile, UserId};
+use crate::{PrivateSocialProfile, UserId};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -16,21 +16,14 @@ pub enum CompatibilityBand {
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct ConstraintResults {
-    pub reciprocal_age: bool,
-    pub reciprocal_gender_interest: bool,
-    pub relationship_goal: bool,
+    pub connection_goal: bool,
     pub distance: bool,
-    pub smoking: bool,
 }
 
 impl ConstraintResults {
     #[must_use]
     pub fn passed(&self) -> bool {
-        self.reciprocal_age
-            && self.reciprocal_gender_interest
-            && self.relationship_goal
-            && self.distance
-            && self.smoking
+        self.connection_goal && self.distance
     }
 }
 
@@ -50,7 +43,10 @@ pub struct CompatibilityAssessment {
 }
 
 #[must_use]
-pub fn assess_pair(first: &PrivateProfile, second: &PrivateProfile) -> CompatibilityAssessment {
+pub fn assess_pair(
+    first: &PrivateSocialProfile,
+    second: &PrivateSocialProfile,
+) -> CompatibilityAssessment {
     let constraints = evaluate_constraints(first, second);
     let values = band_for_overlap(&first.values, &second.values);
     let interests = band_for_overlap(&first.interests, &second.interests);
@@ -80,17 +76,14 @@ pub fn assess_pair(first: &PrivateProfile, second: &PrivateProfile) -> Compatibi
     }
 }
 
-fn evaluate_constraints(first: &PrivateProfile, second: &PrivateProfile) -> ConstraintResults {
+fn evaluate_constraints(
+    first: &PrivateSocialProfile,
+    second: &PrivateSocialProfile,
+) -> ConstraintResults {
     ConstraintResults {
-        reciprocal_age: first.accepted_ages.contains(second.age)
-            && second.accepted_ages.contains(first.age),
-        reciprocal_gender_interest: first.interested_genders.contains(&second.gender)
-            && second.interested_genders.contains(&first.gender),
-        relationship_goal: first.relationship_goal == second.relationship_goal,
+        connection_goal: first.connection_goal == second.connection_goal,
         distance: first.distance_to_candidate_km <= first.maximum_distance_km
             && second.distance_to_candidate_km <= second.maximum_distance_km,
-        smoking: (!second.smokes || first.accepts_smoking)
-            && (!first.smokes || second.accepts_smoking),
     }
 }
 
@@ -128,7 +121,7 @@ fn grounded_explanation(
     reasons
 }
 
-fn grounded_tensions(first: &PrivateProfile, second: &PrivateProfile) -> Vec<String> {
+fn grounded_tensions(first: &PrivateSocialProfile, second: &PrivateSocialProfile) -> Vec<String> {
     if first.communication_style == second.communication_style {
         Vec::new()
     } else {
@@ -145,20 +138,20 @@ mod tests {
     #[test]
     fn reciprocal_constraints_pass_for_demo_pair() {
         let world = demo_world();
-        let assessment = assess_pair(&world.alice_private, &world.bob_private);
+        let assessment = assess_pair(&world.aster_private, &world.rowan_private);
 
         assert!(assessment.constraints.passed());
         assert!(!assessment.explanation.is_empty());
     }
 
     #[test]
-    fn one_sided_age_acceptance_is_rejected() {
+    fn one_sided_distance_limit_is_rejected() {
         let mut world = demo_world();
-        world.bob_private.accepted_ages.maximum = 30;
+        world.rowan_private.maximum_distance_km = 4;
 
-        let assessment = assess_pair(&world.alice_private, &world.bob_private);
+        let assessment = assess_pair(&world.aster_private, &world.rowan_private);
 
-        assert!(!assessment.constraints.reciprocal_age);
+        assert!(!assessment.constraints.distance);
         assert!(!assessment.constraints.passed());
     }
 }

@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="agentic_match_mobile"
+        android:label="Constellation"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
